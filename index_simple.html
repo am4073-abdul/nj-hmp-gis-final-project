@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hazard Mitigation Actions and Flood Exposure in Five New Jersey Counties</title>
+<style>
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; color: #222; line-height: 1.6; }
+  header { background: #12324a; color: #fff; padding: 36px 20px 30px; }
+  header div, main { max-width: 900px; margin: 0 auto; }
+  header h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 10px; font-weight: normal; }
+  header p { font-family: Arial, Helvetica, sans-serif; font-size: 0.95rem; margin: 0; color: #b9cfe0; }
+  main { padding: 0 20px 50px; }
+  h2 { font-size: 1.5rem; font-weight: normal; margin: 40px 0 10px; border-bottom: 1px solid #e3e3e3; padding-bottom: 6px; }
+  h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.05rem; margin: 22px 0 4px; }
+  img { width: 100%; height: auto; border: 1px solid #e3e3e3; margin-top: 18px; }
+  .caption { font-family: Arial, Helvetica, sans-serif; font-size: 0.9rem; color: #5f6368; margin: 6px 0 18px; }
+  iframe { width: 100%; height: 700px; border: 1px solid #e3e3e3; margin-top: 14px; }
+  a { color: #1a5d8f; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Flood Exposure and Hazard Mitigation Planning in New Jersey</h1>
+    <p>Abdul Kalam Mustaq &middot; Command-Line GIS (34:816:651) &middot; Edward J. Bloustein School, Rutgers University &middot; Fall 2026</p>
+  </div>
+</header>
+
+<main>
+
+<h2>Introduction</h2>
+
+<p>County Hazard Mitigation Plans (HMPs) are the FEMA-approved documents in which counties and municipalities commit to projects that reduce losses from floods and other hazards. Their action tables list hundreds of projects, but the plans seldom show where those projects are relative to the hazards they are meant to address. This project locates the site-specific mitigation actions in the HMPs of five New Jersey counties that flood in different ways: Atlantic (coastal and back-bay flooding), Hudson (tidal surge and a dense, low-lying waterfront), and Essex, Passaic and Somerset (riverine flooding). It asks three questions:</p>
+<ol>
+  <li>What share of each county's mitigation actions are in or near a FEMA-mapped flood zone?</li>
+  <li>Do municipalities with more land in a flood zone have more planned actions per resident?</li>
+  <li>Which Census tracts combine substantial flood exposure, a high share of renter households, and no planned action nearby?</li>
+</ol>
+
+<h2>Data and Methods</h2>
+
+<h3>Mitigation actions</h3>
+<p>The actions come from the action tables in each county's current HMP, which are prepared by the county offices of emergency management and their planning consultants and approved by FEMA. The tables are published as PDFs, so I transcribed the actions that have a specific site into one spreadsheet per county. Passaic's spreadsheet was built first and served as the reference: for the other four counties I renamed matching columns to Passaic's names, dropped the additional ones (cost estimates, timelines, funding sources and notes), and stacked the five tables into 403 records. I then cleaned the text (line breaks and repeated values from the PDF tables, lost leading zeros in ZIP codes) and geocoded the addresses with the ESRI World Geocoder. Sixteen actions that the plans locate by coordinates, such as river crossings and dams, were converted directly instead.</p>
+<p>Geocoding quality was uneven. Sixteen results matched only a street, a ZIP code or a town centroid (one matched <i>Estate Rd</i> for <i>State Road</i>), and these are kept in the data and the web map but excluded from the flood analysis. Two points fell 34 and 75 feet across their county line and were assigned to the nearest municipality in their own county. Some actions are lines or areas (a bulkhead, a stream channel) and are represented here by a single point.</p>
+
+<h3>Flood zones</h3>
+<p>Flood exposure is measured with FEMA's National Flood Hazard Layer (NFHL), accessed through the copy that NJDEP publishes as an ArcGIS map service. I used the Special Flood Hazard Area (zones A, AE, AH, AO and VE), the 1% annual chance floodplain. I queried the service for a rectangle around each county (21,487 polygons), clipped the result to the county boundaries, overlaid it with the counties and dissolved it into a single shape per county. An action counts as <i>in</i> a flood zone if its point is inside this shape, and as <i>near</i> one if a 500 foot buffer around it intersects it.</p>
+<p>The most important data quality problem appeared only in the results: Atlantic City had almost no flood zone. FEMA's countywide map for Atlantic County marks ten municipalities, including Atlantic City, Ventnor City, Pleasantville and Galloway, as &ldquo;Area Not Included,&rdquo; meaning their flood maps are not part of the digital layer. I retrieved these areas from the NFHL's Political Jurisdictions layer and excluded them from all flood calculations rather than treat them as flood-free. This leaves 12 actions and 10 of Atlantic's 23 municipalities untested. The Hackensack Meadowlands is also flagged in Hudson County's map but is covered by Bergen County's, which the layer includes.</p>
+
+<h3>Census data and boundaries</h3>
+<p>Renter share (table B25003) and total population (table B01003) come from the American Community Survey 2020&ndash;2024 5-year estimates, which I obtained as the Census Bureau's bulk summary files and joined to the 2024 cartographic boundary files by GEOID. For the renter share I calculated margins of error with the Census formula for proportions and coefficients of variation (CV) at the 90% confidence level; 54 of the 661 tracts have a CV above 40, and 3 have no households. Tract-level flood exposure and municipal flood exposure were calculated as the area of an overlay of each unit with the flood zone, divided by the unit's mapped area. Actions per 10,000 residents come from a point-to-polygon spatial join. A tract was classified as a &ldquo;gap&rdquo; if at least 10% of its area is in a flood zone, at least half of its households rent, and no action is within half a mile (determined by dissolving 2,640 foot buffers around the well-located actions and joining them to the tracts). All of the work was done in Python with GeoPandas, in NJ State Plane coordinates (EPSG:3424).</p>
+
+<h2>Results</h2>
+
+<h3>1. Actions in and near flood zones</h3>
+<p>Of the 375 actions that could be tested, 88 (23%) are inside a FEMA flood zone and 202 (54%) are inside or within 500 feet of one. The shares differ widely by county. In Passaic and Somerset about 70% of actions are in or near a flood zone, and 26&ndash;31% are inside one, well above the 10&ndash;12% of those counties' land that is mapped as flood zone. Atlantic's tested actions are similarly concentrated (12 of 22 inside a flood zone, against 23% of the mapped land). Essex is the opposite: 11% of its 128 actions are in a flood zone, slightly below the 15% of its land. In Hudson, 44% of the county is in a flood zone but only 24% of its actions are.</p>
+<img src="images/map1_actions_flood_zones.png" alt="Five county maps of mitigation actions by flood status and a bar chart comparing shares">
+<p class="caption">Map 1. Mitigation actions by flood status. Hatched areas are Atlantic County towns with no digital FEMA flood map, and their actions (hollow circles) are not counted.</p>
+
+<h3>2. Flood exposure and actions per resident</h3>
+<p>Across the 84 municipalities with a digital flood map, the share of land in a flood zone is essentially unrelated to the number of actions per 10,000 residents (Spearman&rsquo;s rho = 0.01). Within counties the relationship ranges from positive in Atlantic (0.48) to negative in Somerset (&minus;0.29). Eighteen municipalities have more flood zone land than the median (11%) but fewer actions per resident than the median (2.1), including six of Hudson&rsquo;s twelve; seventeen municipalities have no site-specific action at all. Because the count of site-specific actions depends on how each plan was written, this is an indicator of where planning attention is documented spatially, not a measure of total mitigation effort.</p>
+<img src="images/map2_municipal_flood_vs_actions.png" alt="Five county maps of municipalities grouped by flood land share and actions per 10,000 residents, with a scatter plot">
+<p class="caption">Map 2. Municipalities relative to the medians for flood zone land and for actions per 10,000 residents.</p>
+
+<h3>3. Renter households and gaps in planned actions</h3>
+<p>I use the share of households that rent as a simple indicator of vulnerability, because renters generally cannot elevate or flood-proof the building they live in and are often excluded from buyout and elevation programs. Renting ranges from 26% of households in Somerset County to 69% in Hudson County (Map 3). Sixteen tracts meet all three gap criteria: twelve in Hudson County (eight in Jersey City, two in Hoboken, one each in Bayonne and Secaucus), three in Newark and one in Franklin Township, Somerset County. None has an unreliable renter estimate. Another 86 flood-prone, mostly renter tracts have an action within half a mile (Map 4). Atlantic County has no gap tracts, but 39 of its 73 tracts could not be tested.</p>
+<img src="images/map3_renters_by_tract.png" alt="Five county maps of the share of households that rent by tract, with low-reliability tracts hatched">
+<p class="caption">Map 3. Share of households that rent, by Census tract (ACS 2020&ndash;2024, table B25003). Tracts with CV over 40 are hatched; tracts with no households are gray. Classes are quantiles across all five counties.</p>
+<img src="images/map4_gap_tracts.png" alt="Five county maps of tracts classified by flood exposure, renter share and distance to the nearest action">
+<p class="caption">Map 4. Flood-prone renter tracts with and without a planned action within half a mile.</p>
+
+<h2>Interactive Map</h2>
+<p>The map below shows every action. Hovering over a point gives its name and municipality, and clicking opens the details recorded in the plan. The flood zones, county boundaries and actions are on by default; the gap tracts, renter share by tract (with margin of error and CV) and municipal comparison can be switched on in the layer control. You can also <a href="hmp_flood_webmap.html">open the map in its own page</a>.</p>
+<iframe src="hmp_flood_webmap.html" title="Interactive map of hazard mitigation actions and FEMA flood zones" loading="lazy"></iframe>
+
+<h2>Limitations</h2>
+<p>The results are sensitive to the thresholds used (500 feet for &ldquo;near,&rdquo; half a mile for &ldquo;nearby,&rdquo; 10% flood area and 50% renters for a gap tract), which are simple, uncalibrated values. The plans are different editions with different conventions about which actions receive a site, so counting mapped actions compares how the plans were written as much as what is planned. The 1% annual chance floodplain excludes the 0.2% zone, pluvial flooding and future sea level rise, which matter especially in Hudson and Atlantic counties, and ten Atlantic County municipalities are not covered by the digital flood map at all. Tracts do not nest within municipalities, so gap tracts were assigned to the municipality containing their representative point. Finally, renter share is a single and partial indicator of vulnerability; income, age, disability and vehicle access would give a fuller picture.</p>
+
+</main>
+
+</body>
+</html>
