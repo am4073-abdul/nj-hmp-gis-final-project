@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planned, but Where? Hazard Mitigation Actions and Flood Zones in Five New Jersey Counties</title>
+<style>
+  :root { --ink: #222; --muted: #5f6368; --accent: #b2182b; --line: #e3e3e3; --bg-soft: #f6f7f8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; color: var(--ink); line-height: 1.6; background: #fff; }
+  header { background: #12324a; color: #fff; padding: 56px 20px 44px; }
+  header .wrap, main, footer .wrap { max-width: 860px; margin: 0 auto; }
+  header h1 { font-size: 2.3rem; line-height: 1.2; margin: 0 0 12px; font-weight: normal; }
+  header p.sub { font-size: 1.15rem; margin: 0 0 22px; color: #d5e3ee; }
+  header p.credit { font-family: Arial, Helvetica, sans-serif; font-size: 0.95rem; margin: 0; color: #b9cfe0; }
+  main { padding: 10px 20px 40px; }
+  h2 { font-size: 1.6rem; font-weight: normal; margin: 48px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.05rem; margin: 26px 0 6px; }
+  p, li { font-size: 1.05rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 26px 0 8px; font-family: Arial, Helvetica, sans-serif; }
+  .stat { background: var(--bg-soft); border-left: 4px solid #12324a; padding: 12px 14px; }
+  .stat b { display: block; font-size: 1.7rem; color: #12324a; }
+  .stat span { font-size: 0.9rem; color: var(--muted); }
+  figure { margin: 26px -120px 8px; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+  figcaption { font-family: Arial, Helvetica, sans-serif; font-size: 0.9rem; color: var(--muted); margin: 8px 120px 0; }
+  .mapframe { margin: 20px -120px 6px; border: 1px solid var(--line); }
+  .mapframe iframe { width: 100%; height: 760px; border: 0; display: block; }
+  .note { font-family: Arial, Helvetica, sans-serif; font-size: 0.92rem; background: #fff6e5; border-left: 4px solid #f1a340; padding: 10px 14px; margin: 18px 0; }
+  table { border-collapse: collapse; width: 100%; font-family: Arial, Helvetica, sans-serif; font-size: 0.92rem; margin: 14px 0; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { background: var(--bg-soft); }
+  td.num, th.num { text-align: right; }
+  a { color: #1a5d8f; }
+  footer { border-top: 1px solid var(--line); padding: 24px 20px 40px; font-family: Arial, Helvetica, sans-serif; font-size: 0.88rem; color: var(--muted); }
+  @media (max-width: 1120px) { figure, .mapframe { margin-left: 0; margin-right: 0; } figcaption { margin: 8px 0 0; } }
+  @media (max-width: 600px) { header h1 { font-size: 1.7rem; } .mapframe iframe { height: 560px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Planned, but Where?</h1>
+    <p class="sub">Hazard mitigation actions and FEMA flood zones in Atlantic, Essex, Hudson, Passaic and Somerset counties, New Jersey</p>
+    <p class="credit">Abdul Kalam Mustaq &middot; Final Project, Command-Line GIS (34:816:651) &middot; Edward J. Bloustein School of Planning and Public Policy, Rutgers University &middot; Fall 2026</p>
+  </div>
+</header>
+
+<main>
+
+<p>Every New Jersey county keeps a <b>Hazard Mitigation Plan (HMP)</b>, the FEMA-approved plan that lists the projects a county and its towns intend to carry out to reduce damage from floods, storms and other hazards. The plans list hundreds of projects, such as backup generators, pump stations, bulkheads, culvert upgrades and elevated roads, but they rarely put them on a map next to the hazard they are meant to reduce.</p>
+
+<p>For this project I took the site-specific actions from the HMPs of five counties that flood in very different ways: back-bay and coastal flooding in <b>Atlantic</b>, storm surge in <b>Hudson</b>, and river flooding along the Passaic and Raritan in <b>Essex</b>, <b>Passaic</b> and <b>Somerset</b>. I geocoded the actions and compared them with FEMA's flood zones and Census data to ask three questions:</p>
+<ol>
+  <li>What share of each county's mitigation actions are in or near a FEMA-mapped flood zone?</li>
+  <li>Do municipalities with more land in a flood zone have more planned actions per resident?</li>
+  <li>Which Census tracts combine a lot of flood zone land, a high share of renters, and no planned action nearby?</li>
+</ol>
+
+<div class="stats">
+  <div class="stat"><b>403</b><span>site-specific actions in the five plans</span></div>
+  <div class="stat"><b>23%</b><span>of the testable actions are inside a FEMA flood zone</span></div>
+  <div class="stat"><b>54%</b><span>are inside or within 500 feet of one</span></div>
+  <div class="stat"><b>16</b><span>flood-prone, mostly renter tracts with no action within &frac12; mile</span></div>
+</div>
+
+<h2>1. Where are the actions, compared with the flood zones?</h2>
+
+<p>Of the 375 actions that could be tested (well-located, and in a town that has a digital FEMA flood map), <b>88 (23%) sit inside a FEMA flood zone</b> and 202 (54%) are inside or within 500 feet of one. In Atlantic, Passaic and Somerset that is well above the share of the county's land in a flood zone, so there the plans lean toward flood-prone places. Still, most actions are not flood projects at a flood site. Many are backup power, communications and emergency facilities, which the plans list as protecting against "all hazards".</p>
+
+<p>The counties differ a lot. In <b>Passaic</b> and <b>Somerset</b>, about 70% of actions are in or near a flood zone, because the projects cluster along the Passaic, Pompton and Raritan rivers. <b>Essex</b> has the lowest share (11% in a flood zone), as most of its 128 actions are at county facilities and parks away from the rivers. <b>Hudson</b> is the opposite case: 44% of its land is in a flood zone, but only 24% of its actions are.</p>
+
+<figure>
+  <img src="images/map1_actions_flood_zones.png" alt="Five county maps of hazard mitigation actions colored by whether they are in, near or away from a FEMA flood zone, and a bar chart comparing the shares">
+  <figcaption><b>Map 1.</b> Mitigation actions by flood status, and the share of each county's actions in or near a flood zone compared with the share of its land in one. Hatched areas are Atlantic County towns with no digital FEMA flood map; their actions (hollow circles) are not counted.</figcaption>
+</figure>
+
+<h2>2. Do towns with more flood land plan more actions?</h2>
+
+<p>Not in any consistent way. Across the 84 municipalities with a digital flood map, the rank correlation between the share of land in a flood zone and actions per 10,000 residents is <b>0.01</b>, essentially zero. Within counties it ranges from 0.48 in Atlantic to &minus;0.29 in Somerset. <b>18 municipalities have more flood zone land than the median town but fewer actions per resident than the median</b> (red on the map), including 6 of Hudson's 12 towns. Seventeen municipalities, eight of them in Atlantic County, have no site-specific action at all.</p>
+
+<p>The count of mapped actions is only a rough measure of planning effort. A single action can be a large regional project, and many plan actions (studies, outreach, code updates) have no site and are not in this data.</p>
+
+<figure>
+  <img src="images/map2_municipal_flood_vs_actions.png" alt="Five county maps of municipalities grouped by flood land share and actions per 10,000 residents, and a scatter plot of the two">
+  <figcaption><b>Map 2.</b> Municipalities grouped by whether they are above or below the median for flood zone land (11%) and for actions per 10,000 residents (2.1). The scatter plot shows every municipality.</figcaption>
+</figure>
+
+<h2>3. Who lives in the flood-prone places?</h2>
+
+<p>To bring in social vulnerability I used the <b>share of households that rent</b>. Renters usually cannot elevate or flood-proof the building they live in, are less likely to carry flood insurance, and are often left out of buyout and elevation programs, so a flood-prone renter neighborhood depends more on public mitigation projects. Renting is very uneven across the study area, from 26% of households in Somerset County to 69% in Hudson County.</p>
+
+<figure>
+  <img src="images/map3_renters_by_tract.png" alt="Five county maps of the share of households that rent by Census tract, with low-reliability tracts hatched">
+  <figcaption><b>Map 3.</b> Share of households that rent, by Census tract (ACS 2020&ndash;2024 5-year estimates, table B25003). The 54 tracts with a coefficient of variation over 40 are hatched, and the 3 tracts with no households are gray. The classes are quantiles across all 661 tracts, so colors mean the same thing in every county.</figcaption>
+</figure>
+
+<p>Putting the pieces together, I flagged a tract as a <b>gap</b> if at least 10% of it is in a flood zone, at least half of its households rent, and no planned action is within half a mile. <b>16 tracts meet all three</b>: 12 in Hudson County (8 in Jersey City, 2 in Hoboken, and 1 each in Bayonne and Secaucus), 3 in Newark and 1 in Franklin Township. None of them has an unreliable renter estimate. Another 86 flood-prone renter tracts do have an action nearby, mostly in Hudson, Essex and Passaic.</p>
+
+<figure>
+  <img src="images/map4_gap_tracts.png" alt="Five county maps of Census tracts classified by flood exposure, renter share and distance to the nearest planned action">
+  <figcaption><b>Map 4.</b> Flood-prone renter tracts with and without a planned action within half a mile. This layer is the result of an overlay (tracts &times; flood zones), a buffer and dissolve of the actions, and a spatial join. 39 Atlantic County tracts could not be tested because their towns have no digital flood map.</figcaption>
+</figure>
+
+<h2>4. Explore the map</h2>
+
+<p>The interactive map shows every action. <b>Hover</b> over a point for its name and town, and <b>click</b> it for the details from the plan: status, hazards, action type, year, priority and responsible party. Use the layer control to turn on the gap tracts, the renter share by tract (with its margin of error and CV), and the municipal comparison from Map 2, or to switch to satellite imagery.</p>
+
+<div class="mapframe">
+  <iframe src="hmp_flood_webmap.html" title="Interactive map of hazard mitigation actions and FEMA flood zones" loading="lazy"></iframe>
+</div>
+<p style="font-family: Arial, Helvetica, sans-serif; font-size: 0.9rem;">You can also <a href="hmp_flood_webmap.html">open the map as its own page</a>.</p>
+
+<h2>5. About the data</h2>
+
+<h3>Hazard Mitigation Plan actions (points)</h3>
+<p><b>Where and who:</b> the mitigation action tables in each county's current Hazard Mitigation Plan, prepared by the county offices of emergency management (with their planning consultants) and approved by FEMA. The Essex and Passaic plans are 2025 updates, and the Somerset plan includes actions added in 2025. The Hudson actions were all first proposed in 2020, and the Atlantic actions between 2015 and 2022, taken from the municipal annexes in Section 9 of the county plan.<br>
+<b>Format and processing:</b> the actions are in PDF tables. I copied the ones with a specific site into one spreadsheet per county (Passaic first, for earlier assignments). The five spreadsheets used different column names and extra columns, so I standardized them to Passaic's 14 columns, dropped the rest, and combined them into one table of 403 actions. I geocoded the addresses with the ESRI World Geocoder. 16 actions that the plans locate with coordinates (degrees, minutes, seconds) I converted directly.<br>
+<b>Data quality:</b> the text had line breaks and repeated values from the PDF tables (for example <i>Medium; Medium</i>), ZIP codes had lost their leading zero, and Essex left priority and action type blank for about a quarter of its actions. Sixteen geocodes were too rough to use: the geocoder found only the town or ZIP code, or only the street (one even matched <i>Estate Rd</i> for <i>State Road</i>). These stay on the web map but are left out of the analysis. Two points landed just across their county line (75 and 34 feet away, one of them on the Passaic River, which is the Essex&ndash;Hudson line); I assigned them to the nearest town in their own county. Some actions are really lines or areas (a stretch of bulkhead, a stream channel) and are only represented by one point.</p>
+
+<h3>FEMA flood zones (polygons)</h3>
+<p><b>Where and who:</b> FEMA's National Flood Hazard Layer (NFHL), downloaded from the copy that NJDEP publishes as an ArcGIS map service. FEMA updates the NFHL continuously as new flood maps and map revisions become effective. I used the Special Flood Hazard Area, zones A, AE, AH, AO and VE, which is the 1% annual chance ("100-year") floodplain.<br>
+<b>Format and processing:</b> I queried the map service for a rectangle around each county, in pages of 2,000 polygons, and saved the result as GeoJSON (21,487 polygons). I then <b>clipped</b> it to the counties, <b>overlaid</b> it with the counties and <b>dissolved</b> it into one flood zone shape per county, and <b>simplified</b> it for the web map.<br>
+<b>Data quality:</b> the biggest issue only showed up in the results. Atlantic City appeared to have almost no flood zone, because FEMA's countywide flood map for Atlantic County marks ten towns, including Atlantic City, Ventnor City, Pleasantville and Galloway, as <i>Area Not Included</i>. Those towns have older flood maps that are not in the digital NFHL. I downloaded these areas from the NFHL's Political Jurisdictions layer and left them out of every calculation instead of treating them as flood-free. The Hackensack Meadowlands is also "not included" in Hudson County's map, but it is covered by Bergen County's map, which the data does include.</p>
+
+<h3>American Community Survey (Census tracts and municipalities)</h3>
+<p><b>Where and who:</b> U.S. Census Bureau, American Community Survey 2020&ndash;2024 5-year estimates (released December 2025): table B25003 (tenure) for tracts and table B01003 (total population) for municipalities.<br>
+<b>Format and processing:</b> tables of estimates and margins of error, which I joined to the boundaries by GEOID. The notebook can download them with the Census API (with a key), and I saved them as CSV files.<br>
+<b>Data quality:</b> I calculated the margin of error and coefficient of variation of the renter share with the Census formula for proportions. 54 of the 661 tracts have a CV over 40 and are hatched on Map 3, and 3 tracts with no households are shown as missing.</p>
+
+<h3>Boundaries</h3>
+<p>Census Bureau 2024 cartographic boundary files for tracts and county subdivisions (municipalities). They are clipped to the shoreline, which matters for the coastal counties. The original format is zipped shapefiles, which I saved as GeoJSON. I made the county outlines by dissolving the municipalities.</p>
+
+<h3>Limitations</h3>
+<ul>
+  <li>The results depend on the cut-offs: 500 feet for "near" a flood zone, half a mile for "nearby", 10% flood land and 50% renters for a gap tract. All of them are simple round numbers chosen to be easy to explain, not calibrated.</li>
+  <li>The plans are different editions written in different formats, and the counties decide differently which actions get a specific site. Counting points compares how the plans were written as much as what is being done.</li>
+  <li>The 1% annual chance flood zone leaves out the 0.2% zone, flooding from heavy rain away from rivers, and future sea level rise, all of which matter a lot in Hudson and Atlantic counties.</li>
+  <li>Tracts do not nest within municipalities, so I assigned each gap tract to the town at its center.</li>
+</ul>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Abdul Kalam Mustaq &middot; Command-Line GIS (34:816:651), Rutgers Bloustein School, Fall 2026.<br>
+    Maps made with Python (GeoPandas, matplotlib, mapclassify and Folium). Sources: Atlantic, Essex, Hudson, Passaic and Somerset County Hazard Mitigation Plans; FEMA National Flood Hazard Layer (via NJDEP and FEMA map services); U.S. Census Bureau ACS 2020&ndash;2024 5-year estimates and 2024 cartographic boundary files. Basemaps &copy; CARTO, OpenStreetMap contributors, Esri.
+  </div>
+</footer>
+
+</body>
+</html>
